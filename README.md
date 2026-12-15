@@ -16,4 +16,4 @@ Acesse o site pelo GitHub Pages: https://yuri-yksm.github.io/montador-de-grade/
 
 Ou baixe o `index.html` e abra no navegador. O site funciona num arquivo só, sem instalar nada.
 
-Feito pela SAENG · AAIFEC Biônicos.
+Feito pela AAIFEC Biônicos.

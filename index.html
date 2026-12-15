@@ -210,9 +210,12 @@ function drawPlan(){
  no.innerHTML=r.none.map(c=>it(c,'',' ')).join('')||'<li>Nenhuma.</li>';
 }
 const all=()=>{save();drawPlan()};
-list.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;e.target.checked?done.add(c):done.delete(c);all()});
+const sync=()=>{list.querySelectorAll('details.pg').forEach(dt=>{const p=dt.dataset.g,cs=D.filter(d=>String(d[2])==p),nd=cs.filter(d=>done.has(d[0])).length,all_=nd==cs.length;
+ dt.querySelectorAll('input[data-c]').forEach(i=>i.checked=done.has(i.dataset.c));
+ const ct=dt.querySelector('.cnt');ct.textContent=nd+'/'+cs.length;ct.className='cnt'+(all_?' all':'');dt.querySelector('.mk').textContent=(all_?'Desmarcar':'Marcar')+' todas'})};
+list.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;e.target.checked?done.add(c):done.delete(c);sync();all()});
 list.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.g;if(g!=null)e.target.open?OPEN.add(g):OPEN.delete(g)},true);
-list.addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;e.preventDefault();const cs=D.filter(d=>String(d[2])==p).map(d=>d[0]);const on=!cs.every(c=>done.has(c));cs.forEach(c=>on?done.add(c):done.delete(c));drawList();all()});
+list.addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;e.preventDefault();const cs=D.filter(d=>String(d[2])==p).map(d=>d[0]);const on=!cs.every(c=>done.has(c));cs.forEach(c=>on?done.add(c):done.delete(c));sync();all()});
 res.addEventListener('click',e=>{const c=e.target.dataset.f;if(!c)return;const v=+e.target.dataset.v;if(v)force[c]=v;else delete force[c];all()});
 q.addEventListener('input',drawList);lim.addEventListener('input',all);opt.addEventListener('change',all);per.addEventListener('change',all);modes.addEventListener('click',e=>{const m=e.target.dataset.m;if(m){mode=m;all()}});
 clr.addEventListener('click',()=>{done.clear();force={};drawList();all()});

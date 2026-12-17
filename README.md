@@ -1,19 +1,72 @@
 # Montador de grade
 
-Site para alunos de Engenharia de Computação (ECO e ECA) montarem a grade do semestre 2027/1 sem choque de horário.
+Ferramenta web para alunos de **Engenharia de Computação (ECO)** e **Engenharia de Controle e Automação (ECA)** do IFC São Bento do Sul montarem a grade do próximo semestre.
 
-## O que ele faz
+O aluno escolhe o PPC, marca o que já cursou (ou envia o histórico do SIGAA em PDF) e o site sugere a melhor grade possível: respeita pré-requisitos e co-requisitos, evita choque de horário e prioriza as matérias que destravam o resto do curso.
 
-- Você escolhe o seu PPC e marca as matérias que já cursou, ou envia o seu histórico para que elas sejam marcadas automaticamente.
-- Você define o limite de carga horária que quer cursar no semestre.
-- O site gera duas grades sem choque de horário, com base nos PPCs da Engenharia de Computação e na oferta de 2027/1:
-  - **Recomendável**: segue a turma do seu curso neste semestre, com as obrigatórias antes das optativas.
-  - **Possível**: outras combinações de matérias que você já pode cursar e que cabem no seu limite.
+**Acesse:** https://yuri-yksm.github.io/montador-de-grade/
 
-## Como usar
+## Funcionalidades
 
-Acesse o site pelo GitHub Pages: https://yuri-yksm.github.io/montador-de-grade/
+- **5 PPCs** (ECO 2017 e 2023, ECA 2020, 2023 e 2026), com equivalências entre eles.
+- **Leitura do histórico do SIGAA** em PDF, feita inteiramente no navegador: o arquivo não sai do computador do aluno.
+- **Dois modos de sugestão:**
+  - *Recomendável*: segue a turma do curso no semestre, coloca primeiro o que o aluno já pode cursar desse período (obrigatórias antes de optativas) e depois completa as horas.
+  - *Possível*: o máximo de horas que cabe sem choque, nunca menos que o Recomendável.
+- **Desempate inteligente:** entre opções com as mesmas horas, ganha a que destrava mais matérias à frente na cadeia de pré-requisitos.
+- Ajuste manual (incluir ou tirar matérias), limite de carga horária e escolha do próximo período.
+- **Exportação da grade em PDF.**
+- Versão para celular (abas, períodos recolhíveis e agenda por dia).
+- Marcações salvas no próprio navegador (`localStorage`), sem cadastro e sem servidor.
 
-Ou baixe o `index.html` e abra no navegador. O site funciona num arquivo só, sem instalar nada.
+## Estrutura
+
+```
+├── index.html               Estrutura da página
+├── css/style.css            Estilos (tema claro/escuro, layout de celular)
+├── js/app.js                Lógica: carregamento dos dados, regras, sugestão, histórico e PDF
+├── data/
+│   ├── config.json          Qual arquivo de oferta está em uso
+│   ├── ppcs.json            Disciplinas de cada PPC (período, CH, pré e co-requisitos)
+│   ├── equivalencias.json   Equivalências entre códigos de PPCs diferentes
+│   └── oferta-2027-1.json   Turmas, professores e horários do semestre
+├── assets/logo.webp
+└── scripts/validar-dados.mjs  Checagem de consistência dos dados
+```
+
+Os dados ficam separados do código: atualizar o semestre não exige mexer no JavaScript.
+
+## Como rodar localmente
+
+O site carrega os dados com `fetch`, então precisa de um servidor local (abrir o `index.html` direto pelo arquivo não funciona). Na pasta do projeto:
+
+```bash
+python -m http.server 8000
+```
+
+e abra http://localhost:8000. Qualquer servidor estático serve, por exemplo `npx serve`.
+
+## Como atualizar para um novo semestre
+
+1. Crie `data/oferta-AAAA-S.json` copiando o atual e troque `semestre`, `horarios_de` e a lista `turmas`.
+   Cada turma é `[código, turma, professor, [[dia, aula], ...], observação, nome no horário]`, com dia em `seg` a `sex` e aula de 9 a 16.
+2. Ajuste `paridade`: em quais períodos cada PPC tem turma no semestre (`0` = pares, `1` = ímpares).
+3. Aponte `data/config.json` para o novo arquivo.
+4. Rode `node scripts/validar-dados.mjs` para conferir códigos, requisitos e horários.
+
+Para adicionar um PPC, inclua uma entrada em `data/ppcs.json` (com `nome`, `sigla`, `optativas_min` e `disciplinas`), a paridade dele na oferta e as equivalências em `data/equivalencias.json`.
+
+## Tecnologias
+
+HTML, CSS e JavaScript puros, sem framework e sem etapa de build. Bibliotecas carregadas sob demanda via CDN:
+
+- [pdf.js](https://mozilla.github.io/pdf.js/) para ler o histórico do SIGAA;
+- [jsPDF](https://github.com/parallax/jsPDF) para gerar o PDF da grade.
+
+Hospedado no GitHub Pages.
+
+## Aviso
+
+A sugestão é automática e serve como apoio. Confirme turmas e equivalências com a coordenação do curso antes da matrícula.
 
 Feito pela AAIFEC Biônicos.

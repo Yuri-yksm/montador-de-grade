@@ -38,6 +38,7 @@ O código é dividido em duas camadas. O **modelo** (`js/modelo/`) tem as regras
 ├── css/style.css
 ├── js/
 │   ├── main.js              Ponto de entrada
+│   ├── aviso-local.js       Aviso para quem abre o arquivo direto do disco
 │   ├── dados.js             Carrega /data e monta o modelo
 │   ├── modelo/              Regras (sem DOM, testáveis no Node)
 │   │   ├── Disciplina.js  Curriculo.js  Equivalencias.js  Catalogo.js
@@ -56,7 +57,10 @@ O código é dividido em duas camadas. O **modelo** (`js/modelo/`) tem as regras
 │   └── oferta-2027-1.json   Turmas, professores e horários do semestre
 ├── test/                    Testes automáticos (node:test)
 ├── scripts/validar-dados.mjs
-└── assets/logo.webp
+└── assets/
+    ├── logo.webp
+    ├── fonts/               Anton e Barlow (woff2)
+    └── vendor/              pdf.js e jsPDF
 ```
 
 Os dados ficam separados do código: atualizar o semestre não exige mexer no JavaScript.
@@ -94,12 +98,29 @@ Para adicionar um PPC, inclua uma entrada em `data/ppcs.json` (com `nome`, `sigl
 
 ## Tecnologias
 
-HTML, CSS e JavaScript puros (módulos ES e classes), sem framework e sem etapa de build. Bibliotecas carregadas sob demanda via CDN:
+HTML, CSS e JavaScript puros (módulos ES e classes), sem framework e sem etapa de build. Hospedado no GitHub Pages.
 
-- [pdf.js](https://mozilla.github.io/pdf.js/) para ler o histórico do SIGAA;
-- [jsPDF](https://github.com/parallax/jsPDF) para gerar o PDF da grade.
+## Bibliotecas de terceiros
 
-Hospedado no GitHub Pages.
+Tudo fica dentro do próprio site: nenhum arquivo é carregado de CDN ou do Google, e o histórico enviado nunca sai do navegador.
+
+| Biblioteca | Versão | Licença | Pasta | Para quê |
+| --- | --- | --- | --- | --- |
+| [pdf.js](https://mozilla.github.io/pdf.js/) (pdfjs-dist, build legado) | 6.5.438 | Apache-2.0 | `assets/vendor/pdfjs/` | ler o histórico do SIGAA |
+| [jsPDF](https://github.com/parallax/jsPDF) | 4.2.1 | MIT | `assets/vendor/jspdf/` | gerar o PDF da grade |
+| [Anton](https://fontsource.org/fonts/anton) e [Barlow](https://fontsource.org/fonts/barlow) (Fontsource) | 5.3.1 | OFL-1.1 | `assets/fonts/` | fontes do site |
+
+A página tem uma política de conteúdo (CSP, na `<meta>` do `index.html`) que só deixa rodar scripts do próprio site. O teste `test/sem-externos.test.js` falha se algum arquivo voltar a apontar para fora.
+
+### Como atualizar uma biblioteca
+
+1. Baixe o pacote: `npm pack pdfjs-dist@<versão>` (ou `jspdf@<versão>`, `@fontsource/barlow@<versão>`) e descompacte o `.tgz`.
+2. Copie os arquivos:
+   - pdf.js: `package/legacy/build/pdf.min.mjs` e `pdf.worker.min.mjs` para `assets/vendor/pdfjs/`;
+   - jsPDF: `package/dist/jspdf.umd.min.js` para `assets/vendor/jspdf/`;
+   - fontes: `package/files/*-latin-<peso>-normal.woff2` para `assets/fonts/`.
+3. Atualize a versão no comentário de `js/ui/leitorPdf.js` ou `js/ui/pdf.js` e nesta tabela.
+4. Rode `npm test` e teste no navegador: ler um histórico e gerar o PDF da grade.
 
 ## Aviso
 

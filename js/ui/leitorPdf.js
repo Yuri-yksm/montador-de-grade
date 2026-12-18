@@ -1,13 +1,17 @@
-import { carregarScript } from './util.js';
-
-const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+// pdf.js 6.5.438 (build legado), guardado no próprio site: veja "Bibliotecas de terceiros" no README.
+export const PDFJS_URL = new URL('../../assets/vendor/pdfjs/pdf.min.mjs', import.meta.url).href;
+export const PDFJS_WORKER_URL = new URL('../../assets/vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
 
 /** Extrai o texto de um PDF em linhas, na ordem de leitura (usa pdf.js, carregado sob demanda). */
 export async function linhasDoPdf(buf) {
-  const erro = 'Não consegui carregar o leitor de PDF';
-  await carregarScript(PDFJS_BASE + 'pdf.min.js', erro);
-  await carregarScript(PDFJS_BASE + 'pdf.worker.min.js', erro);
-  const doc = await window.pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise,
+  let pdfjs;
+  try {
+    pdfjs = await import(PDFJS_URL);
+  } catch (e) {
+    throw new Error('Não consegui carregar o leitor de PDF');
+  }
+  pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+  const doc = await pdfjs.getDocument({ data: buf, isEvalSupported: false }).promise,
     linhas = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const tc = await (await doc.getPage(i)).getTextContent(),

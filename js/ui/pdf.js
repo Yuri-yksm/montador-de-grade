@@ -2,7 +2,8 @@ import { DIAS, NOMES_DIAS, INICIO } from '../modelo/horarios.js';
 import { carregarScript } from './util.js';
 import { celulas, aulasVisiveis } from './grade.js';
 
-const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+// jsPDF 4.2.1, guardado no próprio site: veja "Bibliotecas de terceiros" no README.
+export const JSPDF_URL = new URL('../../assets/vendor/jspdf/jspdf.umd.min.js', import.meta.url).href;
 
 const COR = {
   roxo: [76, 29, 149],

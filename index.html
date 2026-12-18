@@ -88,10 +88,6 @@
           <input id="q" type="search" placeholder="Buscar matéria" style="flex: 1" />
           <button id="clr">Limpar tudo</button>
         </div>
-        <div class="bar" id="desfazer" hidden>
-          <span class="note" role="status">Marcações apagadas.</span>
-          <button id="undo">Desfazer</button>
-        </div>
         <p class="note">
           Toque num período para abrir a lista, ou use Marcar todas. Suas marcações ficam salvas neste
           navegador.
@@ -160,6 +156,14 @@
         </p>
       </section>
     </main>
+    <dialog id="confirmar" aria-labelledby="conftit">
+      <h2 id="conftit">Tem certeza?</h2>
+      <p>Isso apaga todas as matérias marcadas neste PPC. Não dá para desfazer.</p>
+      <div class="bar">
+        <button id="confnao" autofocus>Cancelar</button>
+        <button id="confsim" class="perigo">Apagar tudo</button>
+      </div>
+    </dialog>
     <nav id="tabs">
       <button id="tabhist">Histórico</button>
       <button id="tabsel" class="on">Matérias</button>

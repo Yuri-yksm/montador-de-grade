@@ -27,8 +27,6 @@ export class App {
     this.abertos = new Set();
     this.historico = null;
     this.paraMarcar = [];
-    /** marcações guardadas pelo Limpar tudo, para o Desfazer */
-    this.antesDeLimpar = null;
   }
 
   iniciar() {
@@ -83,11 +81,6 @@ export class App {
         }),
       );
     } catch (e) {}
-  }
-
-  esconderDesfazer() {
-    this.antesDeLimpar = null;
-    $('desfazer').hidden = true;
   }
 
   plano() {
@@ -226,24 +219,17 @@ export class App {
     });
     $('clr').addEventListener('click', () => {
       if (!this.feitas.size && !Object.keys(this.forcadas).length) return;
-      this.antesDeLimpar = { ppc: this.curriculo.id, feitas: [...this.feitas], forcadas: this.forcadas };
+      $('confirmar').showModal();
+    });
+    $('confnao').addEventListener('click', () => $('confirmar').close());
+    $('confsim').addEventListener('click', () => {
+      $('confirmar').close();
       this.feitas.clear();
       this.forcadas = {};
-      $('desfazer').hidden = false;
-      this.desenharLista();
-      this.atualizar();
-    });
-    $('undo').addEventListener('click', () => {
-      const a = this.antesDeLimpar;
-      this.esconderDesfazer();
-      if (!a || a.ppc != this.curriculo.id) return;
-      this.feitas = new Set(a.feitas);
-      this.forcadas = a.forcadas;
       this.desenharLista();
       this.atualizar();
     });
     $('ppc').addEventListener('change', () => {
-      this.esconderDesfazer();
       this.salvar();
       this.usarPPC($('ppc').value);
       $('imsg').textContent = '';

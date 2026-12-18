@@ -1,0 +1,14 @@
+{
+  "name": "montador-de-grade",
+  "private": true,
+  "description": "Montador de grade para ECO e ECA do IFC São Bento do Sul",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validar": "node scripts/validar-dados.mjs",
+    "servir": "python -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -6,7 +6,7 @@
     <title>Montador de grade</title>
     <link rel="icon" href="assets/logo.webp" type="image/webp" />
     <link rel="stylesheet" href="css/style.css" />
-    <script src="js/app.js" defer></script>
+    <script type="module" src="js/main.js"></script>
     <meta
       name="description"
       content="Ferramenta para montar a grade do próximo semestre de Engenharia de Computação e de Controle e Automação, com vários PPCs e equivalências entre eles. O aluno marca as matérias que já cursou, define um limite de carga horária e recebe uma sugestão de grade semanal sem choque de horários, respeitando pré-requisitos e co-requisitos. Parece um planejador de matrícula ou simulador de grade horária."
@@ -33,6 +33,14 @@
       </div>
     </header>
     <p id="erro" class="erro" role="alert" hidden></p>
+    <script>
+      if (location.protocol === 'file:') {
+        const e = document.getElementById('erro');
+        e.hidden = false;
+        e.textContent =
+          'Abra o site por um servidor local (veja o README): navegadores não carregam módulos direto do disco.';
+      }
+    </script>
     <main>
       <section id="hist">
         <h2>Ler histórico</h2>

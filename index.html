@@ -2,7 +2,10 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Montador de grade</title>
     <link rel="icon" href="assets/logo.webp" type="image/webp" />
@@ -10,8 +13,24 @@
     <script type="module" src="js/main.js"></script>
     <meta
       name="description"
-      content="Ferramenta para montar a grade do próximo semestre de Engenharia de Computação e de Controle e Automação, com vários PPCs e equivalências entre eles. O aluno marca as matérias que já cursou, define um limite de carga horária e recebe uma sugestão de grade semanal sem choque de horários, respeitando pré-requisitos e co-requisitos. Parece um planejador de matrícula ou simulador de grade horária."
+      content="Monte sua grade do próximo semestre de Engenharia de Computação e de Controle e Automação (IFC São Bento do Sul) sem choque de horário, respeitando pré-requisitos. Grátis, sem cadastro."
     />
+    <link rel="canonical" href="https://yuri-yksm.github.io/montador-de-grade/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="AAIFEC Biônicos" />
+    <meta property="og:title" content="Montador de grade · ECO e ECA" />
+    <meta
+      property="og:description"
+      content="Monte sua grade do próximo semestre de Engenharia de Computação e de Controle e Automação (IFC São Bento do Sul) sem choque de horário, respeitando pré-requisitos. Grátis, sem cadastro."
+    />
+    <meta property="og:url" content="https://yuri-yksm.github.io/montador-de-grade/" />
+    <meta property="og:image" content="https://yuri-yksm.github.io/montador-de-grade/assets/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Montador de grade, AAIFEC Biônicos" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <header>
@@ -23,6 +42,10 @@
             ECO e ECA ·
             <span data-sem>2027/1</span>
             · escolha seu PPC, marque o que você já cursou e veja a melhor grade sem choque de horário
+          </p>
+          <p class="aviso">
+            Ferramenta feita por aluno, não oficial. Confira turmas e equivalências com a coordenação antes da
+            matrícula.
           </p>
         </div>
         <img src="assets/logo.webp" alt="Logo AAIFEC Biônicos" />
@@ -64,6 +87,10 @@
         <div class="bar">
           <input id="q" type="search" placeholder="Buscar matéria" style="flex: 1" />
           <button id="clr">Limpar tudo</button>
+        </div>
+        <div class="bar" id="desfazer" hidden>
+          <span class="note" role="status">Marcações apagadas.</span>
+          <button id="undo">Desfazer</button>
         </div>
         <p class="note">
           Toque num período para abrir a lista, ou use Marcar todas. Suas marcações ficam salvas neste

@@ -19,26 +19,62 @@ O aluno escolhe o PPC, marca o que já cursou (ou envia o histórico do SIGAA em
 - Versão para celular (abas, períodos recolhíveis e agenda por dia).
 - Marcações salvas no próprio navegador (`localStorage`), sem cadastro e sem servidor.
 
-## Estrutura
+## Arquitetura
+
+O código é dividido em duas camadas. O **modelo** (`js/modelo/`) tem as regras do curso e não depende do navegador, por isso é testado direto no Node. A **interface** (`js/ui/`) só desenha a página e repassa os cliques para o modelo.
+
+| Classe | Responsabilidade |
+| --- | --- |
+| `Disciplina` | Uma matéria: período, carga horária, pré e co-requisitos, se é optativa. |
+| `Curriculo` | Um PPC. Calcula quantas matérias cada uma "destrava" na cadeia de pré-requisitos. |
+| `Equivalencias` | Agrupa códigos equivalentes entre PPCs com union-find (se A = B e B = C, as três são a mesma matéria). |
+| `Catalogo` | Todos os PPCs juntos: equivalentes em outros cursos e importação de marcações. |
+| `Oferta` | Turmas e horários do semestre, encontradas também por código equivalente. |
+| `Planejador` | Monta a grade com busca *branch and bound*: maximiza o objetivo do modo escolhido sem choque, dentro do limite de horas, com co-requisitos juntos. |
+| `Historico` | Lê o texto do histórico do SIGAA, identifica o PPC e decide o que marcar. |
 
 ```
-├── index.html               Estrutura da página
-├── css/style.css            Estilos (tema claro/escuro, layout de celular)
-├── js/app.js                Lógica: carregamento dos dados, regras, sugestão, histórico e PDF
+├── index.html
+├── css/style.css
+├── js/
+│   ├── main.js              Ponto de entrada
+│   ├── dados.js             Carrega /data e monta o modelo
+│   ├── modelo/              Regras (sem DOM, testáveis no Node)
+│   │   ├── Disciplina.js  Curriculo.js  Equivalencias.js  Catalogo.js
+│   │   ├── Oferta.js  Planejador.js  Historico.js  horarios.js
+│   └── ui/                  Interface
+│       ├── App.js           Estado, armazenamento local e eventos
+│       ├── lista.js         Lista de matérias por período
+│       ├── grade.js         Grade semanal, agenda e indicadores
+│       ├── historico.js     Tabela do histórico lido
+│       ├── leitorPdf.js     Texto do PDF via pdf.js
+│       └── pdf.js           Exportação da grade via jsPDF
 ├── data/
 │   ├── config.json          Qual arquivo de oferta está em uso
-│   ├── ppcs.json            Disciplinas de cada PPC (período, CH, pré e co-requisitos)
+│   ├── ppcs.json            Disciplinas de cada PPC
 │   ├── equivalencias.json   Equivalências entre códigos de PPCs diferentes
 │   └── oferta-2027-1.json   Turmas, professores e horários do semestre
-├── assets/logo.webp
-└── scripts/validar-dados.mjs  Checagem de consistência dos dados
+├── test/                    Testes automáticos (node:test)
+├── scripts/validar-dados.mjs
+└── assets/logo.webp
 ```
 
 Os dados ficam separados do código: atualizar o semestre não exige mexer no JavaScript.
 
+## Testes
+
+Os testes usam o executor nativo do Node (20 ou mais recente), sem dependências:
+
+```bash
+npm test          # todos os testes
+npm run validar   # só a checagem dos arquivos de /data
+```
+
+Eles conferem, em vários cenários com os dados reais, que a grade nunca tem choque de horário, respeita o limite de horas, pré e co-requisitos, e que o modo Possível nunca tem menos horas que o Recomendável. Também cobrem equivalências, importação entre PPCs e leitura do histórico. O GitHub Actions roda tudo a cada push.
+
 ## Como rodar localmente
 
-O site carrega os dados com `fetch`, então precisa de um servidor local (abrir o `index.html` direto pelo arquivo não funciona). Na pasta do projeto:
+O site usa módulos JavaScript e carrega os dados com `fetch`, então precisa de um servidor local (abrir o `index.html` direto pelo arquivo não funciona). Na pasta do projeto:
 
 ```bash
 python -m http.server 8000
@@ -52,13 +88,13 @@ e abra http://localhost:8000. Qualquer servidor estático serve, por exemplo `np
    Cada turma é `[código, turma, professor, [[dia, aula], ...], observação, nome no horário]`, com dia em `seg` a `sex` e aula de 9 a 16.
 2. Ajuste `paridade`: em quais períodos cada PPC tem turma no semestre (`0` = pares, `1` = ímpares).
 3. Aponte `data/config.json` para o novo arquivo.
-4. Rode `node scripts/validar-dados.mjs` para conferir códigos, requisitos e horários.
+4. Rode `npm run validar` (ou `npm test`) para conferir códigos, requisitos e horários.
 
 Para adicionar um PPC, inclua uma entrada em `data/ppcs.json` (com `nome`, `sigla`, `optativas_min` e `disciplinas`), a paridade dele na oferta e as equivalências em `data/equivalencias.json`.
 
 ## Tecnologias
 
-HTML, CSS e JavaScript puros, sem framework e sem etapa de build. Bibliotecas carregadas sob demanda via CDN:
+HTML, CSS e JavaScript puros (módulos ES e classes), sem framework e sem etapa de build. Bibliotecas carregadas sob demanda via CDN:
 
 - [pdf.js](https://mozilla.github.io/pdf.js/) para ler o histórico do SIGAA;
 - [jsPDF](https://github.com/parallax/jsPDF) para gerar o PDF da grade.

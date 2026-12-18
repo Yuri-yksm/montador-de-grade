@@ -38,9 +38,23 @@ test('o detector pega links sem protocolo, de CSS e escondidos atrás de coment�
 
 const html = readFileSync(join(raiz, 'index.html'), 'utf8');
 
+// Prévia do link (og:*, canonical) precisa de URL absoluta, mas só do próprio site e não carrega nada.
+const SITE = 'https://yuri-yksm.github.io/montador-de-grade/';
+const metadados = /<(?:meta\s+property="og:[^"]+"\s+content|link\s+rel="canonical"\s+href)="([^"]*)"\s*\/>/g;
+const semMetadados = (s) => s.replace(metadados, (m, url) => (url.startsWith(SITE) ? '' : m));
+
+test('prévia do link aponta só para o próprio site e a imagem existe', () => {
+  const urls = [...html.matchAll(metadados)].map((m) => m[1]).filter((u) => /^https?:/.test(u));
+  assert.ok(urls.length >= 3);
+  for (const u of urls) assert.ok(u.startsWith(SITE), u);
+  const img = html.match(/<meta\s+property="og:image"\s+content="([^"]*)"/);
+  assert.ok(img, 'sem og:image');
+  assert.ok(statSync(join(raiz, img[1].slice(SITE.length))).size > 0);
+});
+
 test('nenhum arquivo do site carrega URL externa', () => {
   const achados = ['index.html', ...arquivos('css'), ...arquivos('js'), ...arquivos('data')].flatMap((f) =>
-    externos(readFileSync(join(raiz, f), 'utf8')).map((u) => `${f}: ${u}`),
+    externos(semMetadados(readFileSync(join(raiz, f), 'utf8'))).map((u) => `${f}: ${u}`),
   );
   assert.deepEqual(achados, []);
 });

@@ -56,7 +56,9 @@ O código é dividido em duas camadas. O **modelo** (`js/modelo/`) tem as regras
 │   ├── equivalencias.json   Equivalências entre códigos de PPCs diferentes
 │   └── oferta-2027-1.json   Turmas, professores e horários do semestre
 ├── test/                    Testes automáticos (node:test)
-├── scripts/validar-dados.mjs
+├── scripts/
+│   ├── validar-dados.mjs
+│   └── gerar-og.py          Gera a imagem da prévia do link
 └── assets/
     ├── logo.webp
     ├── fonts/               Anton e Barlow (woff2)
@@ -110,7 +112,11 @@ Tudo fica dentro do próprio site: nenhum arquivo é carregado de CDN ou do Goog
 | [jsPDF](https://github.com/parallax/jsPDF) | 4.2.1 | MIT | `assets/vendor/jspdf/` | gerar o PDF da grade |
 | [Anton](https://fontsource.org/fonts/anton) e [Barlow](https://fontsource.org/fonts/barlow) (Fontsource) | 5.3.1 | OFL-1.1 | `assets/fonts/` | fontes do site |
 
-A página tem uma política de conteúdo (CSP, na `<meta>` do `index.html`) que só deixa rodar scripts do próprio site. O teste `test/sem-externos.test.js` falha se algum arquivo voltar a apontar para fora.
+A página tem uma política de conteúdo (CSP, na `<meta>` do `index.html`) que só deixa rodar scripts do próprio site. O teste `test/sem-externos.test.js` falha se algum arquivo voltar a apontar para fora. A única exceção são as tags da prévia do link (`og:*` e `canonical`), que precisam do endereço completo do próprio site e não carregam nada.
+
+## Prévia do link
+
+As tags `og:*` do `index.html` fazem o link aparecer com título, descrição e imagem no WhatsApp, Instagram e afins. A imagem é `assets/og.jpg` (1200×630), gerada por `python scripts/gerar-og.py` (precisa de `pip install pillow fonttools brotli`). Se o endereço do site mudar, troque a URL nas tags e em `test/sem-externos.test.js`.
 
 ### Como atualizar uma biblioteca
 

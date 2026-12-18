@@ -352,7 +352,8 @@
     ["ECA-CAD3D", "ECB1464"],
     ["ECA-CAD3D", "ECC1464"],
     ["CPB1472", "ECB1453"],
-    ["CPB1472", "ECC1451"]
+    ["CPB1472", "ECC1451"],
+    ["CPA1452", "CPB1453"]
   ],
   "combinacoes": [
     [["CPB1435", "CPB1442"], "ECB1435"],

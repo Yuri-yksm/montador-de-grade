@@ -66,7 +66,7 @@ export async function gerarPdf({ plano, curriculo, oferta, modo }) {
   // indicadores
   [
     [r.materias.length, 'matérias'],
-    [r.cargaHoraria + 'h', 'na semana'],
+    [r.cargaHoraria + 'h', 'no semestre'],
     [r.periodo + 'º', 'período da turma'],
     [r.optativasFeitas + 'h/' + r.optativasMin + 'h', 'optativas feitas'],
   ].forEach(([v, l], i) => {
